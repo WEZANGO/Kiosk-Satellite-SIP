@@ -2,10 +2,11 @@
 import re
 
 PROVIDERS = {
-    'linphone': {'name': 'Linphone (sip.linphone.org)', 'registrar': 'sip.linphone.org',
+    'linphone': {'name': 'Linphone (sip.linphone.org)', 'registrar': 'sip.linphone.org:5061',
         'domain': 'sip.linphone.org', 'realm': 'sip.linphone.org', 'auth_mode': 'password',
+        'transport': 'tls',
         'help_url': 'https://subscribe.linphone.org/',
-        'hint': 'Free SIP account on sip.linphone.org. Enter your Linphone username and password.'},
+        'hint': 'Free SIP account on sip.linphone.org (TLS + SRTP). Enter your Linphone username and password.'},
     'zadarma': {'name': 'Zadarma (sip.zadarma.com)', 'registrar': 'sip.zadarma.com',
         'domain': 'sip.zadarma.com', 'auth_mode': 'password',
         'help_url': 'https://zadarma.com/en/support/instructions/',
@@ -85,6 +86,6 @@ def validate_account(cfg):
     for key in ('client_user', 'contact_user', 'from_user'):
         if not isinstance(account[key], str) or not SIP_USER.fullmatch(account[key]):
             raise ValueError('Client user, contact user, and from user must be SIP usernames without @domain.')
-    if cfg['transport'] not in {'udp', 'tcp'}:
-        raise ValueError('Currently only UDP and TCP are supported, not TLS/SRTP.')
+    if cfg['transport'] not in {'udp', 'tcp', 'tls'}:
+        raise ValueError('Supported transports are UDP, TCP, and TLS.')
     return cfg

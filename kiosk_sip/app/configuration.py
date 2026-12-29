@@ -384,6 +384,18 @@ local_net=127.0.0.1/32
     if cfg["external_address"]:
         pjsip += f"external_signaling_address={cfg['external_address']}\nexternal_media_address={cfg['external_address']}\n"
     pjsip += pjsip[pjsip.index('[transport-udp]'):].replace('[transport-udp]', '[transport-tcp]').replace('protocol=udp', 'protocol=tcp')
+    pjsip += f"""
+[transport-tls]
+type=transport
+protocol=tls
+bind={ip}:{port + 1}
+ca_list_file=/etc/ssl/certs/ca-certificates.crt
+method=tlsv1_2
+local_net={cfg['local_network']}
+local_net=127.0.0.1/32
+"""
+    if cfg["external_address"]:
+        pjsip += f"external_signaling_address={cfg['external_address']}\nexternal_media_address={cfg['external_address']}\n"
     for device in sip_devices(cfg):
         if not device["enabled"]:
             continue
@@ -427,13 +439,17 @@ qualify_frequency=30
         server = account["registrar"].split(":")[0].lower()
         groups.setdefault(server, len(groups))
         identifier, context = "line-" + line["id"], "from-provider-" + str(groups[server])
+        is_tls = account["transport"] == "tls"
+        uri_suffix = ";transport=tls" if is_tls else ""
         auth = f"outbound_auth={identifier}-auth\n" if line["auth_mode"] == "password" else ""
-        proxy = f"outbound_proxy={ini('sip:' + account['outbound_proxy'] + ';lr')}\n" if account["outbound_proxy"] else ""
+        proxy_target = account["outbound_proxy"] or (account["registrar"] if is_tls else "")
+        proxy = f"outbound_proxy={ini('sip:' + proxy_target + ';lr' + uri_suffix)}\n" if proxy_target else ""
+        srtp = "media_encryption=sdes\nmedia_encryption_optimistic=yes\n" if is_tls else ""
         pjsip += f"""
 [{identifier}-registration]
 type=registration
 transport=transport-{account['transport']}
-server_uri=sip:{account['registrar']}
+server_uri=sip:{account['registrar']}{uri_suffix}
 client_uri=sip:{account['client_user']}@{account['domain']}
 contact_user={account['contact_user']}
 retry_interval=60
@@ -448,7 +464,7 @@ transport=transport-{account['transport']}
 context={context}
 disallow=all
 allow=alaw,ulaw
-aors={identifier}-aor
+{srtp}aors={identifier}-aor
 from_user={account['from_user']}
 from_domain={account['domain']}
 send_pai=yes
@@ -458,7 +474,7 @@ rtp_symmetric=yes
 {auth}{proxy}
 [{identifier}-aor]
 type=aor
-contact=sip:{account['registrar']}
+contact=sip:{account['registrar']}{uri_suffix}
 """
         if auth:
             pjsip += f"\n[{identifier}-auth]\ntype=auth\nauth_type=userpass\nusername={ini(line['auth_username'])}\npassword={ini(line['auth_password'])}\nrealm={ini(account['realm']) or '*'}\n"
@@ -554,7 +570,7 @@ include => from-kiosk-phone
             "res_pjsip", "res_pjsip_authenticator_digest", "res_pjsip_outbound_authenticator_digest",
             "res_pjsip_endpoint_identifier_user", "res_pjsip_endpoint_identifier_ip",
             "res_pjsip_registrar", "res_pjsip_outbound_registration", "res_pjsip_session",
-            "res_pjsip_sdp_rtp", "res_pjsip_pubsub", "res_pjsip_nat", "res_pjsip_caller_id", "res_pjsip_dtmf_info", "res_rtp_asterisk", "chan_pjsip",
+            "res_pjsip_sdp_rtp", "res_pjsip_pubsub", "res_pjsip_nat", "res_pjsip_caller_id", "res_pjsip_dtmf_info", "res_rtp_asterisk", "res_srtp", "chan_pjsip",
             "codec_alaw", "codec_ulaw", "codec_resample", "res_speech", "res_agi", "res_audiosocket", "chan_audiosocket", "format_pcm", "bridge_simple", "bridge_native_rtp",
             "res_timing_timerfd", "bridge_softmix", "pbx_config", "app_dial", "app_echo", "app_stack", "app_confbridge", "app_page", "app_read", "func_timeout", "func_groupcount", "res_pjsip_header_funcs", "func_callerid", "func_strings", "func_logic", "func_channel",
         )), 
@@ -567,6 +583,6 @@ include => from-kiosk-phone
         "udptl.conf": "[general]\nudptlstart=4000\nudptlend=4999\n",
         "pjproject.conf": "[global]\n",
         "indications.conf": "[general]\ncountry=de\n[de]\ndescription=Germany\nringcadence=1000,4000\ndial=425\nbusy=425/480,0/480\nring=425/1000,0/4000\n",
-        "logger.conf": "[general]\n[logfiles]\nconsole=warning,error\n",
+        "logger.conf": "[general]\n[logfiles]\nconsole=notice,warning,error\n",
         "asterisk.conf": "[directories]\nastetcdir => /etc/asterisk\nastmoddir => /usr/lib/asterisk/modules\nastvarlibdir => /var/lib/asterisk\nastdbdir => /data/asterisk\nastkeydir => /var/lib/asterisk/keys\nastdatadir => /var/lib/asterisk\nastagidir => /var/lib/asterisk/agi-bin\nastspooldir => /var/spool/asterisk\nastrundir => /run/asterisk\nastlogdir => /var/log/asterisk\n[options]\nrunuser=asterisk\nrungroup=asterisk\n[files]\nastctlpermissions=0660\nastctlowner=asterisk\nastctlgroup=asterisk\n",
     }

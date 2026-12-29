@@ -143,7 +143,7 @@ function accountEditor(c){
  field('auth_mode','Authentication',c.auth_mode||'password',{options:[{value:'password',label:'SIP username and password'},{value:'access',label:'Line-based (Telekom residential)'}]})+
  '<div id="authFields"><div class="form-grid">'+field('auth_username','SIP username / Auth ID',c.auth_username||'',{max:120})+field('auth_password','SIP password','',{type:'password',max:256,placeholder:c.auth_password_set?'Saved · leave blank to keep':'SIP account password'})+'</div><p class="inline-info">Re-enter the password if you change login details. It is hidden after saving.</p></div>'+
  '<div class="form-grid">'+field('registrar','Registrar',c.registrar||'',{placeholder:'sip.linphone.org'})+field('domain','SIP domain',c.domain||'',{placeholder:'sip.linphone.org'})+'</div>'+
- '<details class="details"><summary>Advanced SIP settings</summary><div class="form-grid">'+['client_user','contact_user','from_user','realm','outbound_proxy','stun_server'].map((key,i)=>field(key,['Client user (login ID)','Contact user (inbound ID)','From user (caller ID)','Realm','Outbound proxy','STUN server'][i],c[key]||'')).join('')+'</div>'+field('transport','Transport',c.transport||'udp',{options:[{value:'udp',label:'UDP'},{value:'tcp',label:'TCP'}]})+'</details>'+
+ '<details class="details"><summary>Advanced SIP settings</summary><div class="form-grid">'+['client_user','contact_user','from_user','realm','outbound_proxy','stun_server'].map((key,i)=>field(key,['Client user (login ID)','Contact user (inbound ID)','From user (caller ID)','Realm','Outbound proxy','STUN server'][i],c[key]||'')).join('')+'</div>'+field('transport','Transport',c.transport||'udp',{options:[{value:'udp',label:'UDP'},{value:'tcp',label:'TCP'},{value:'tls',label:'TLS (SRTP)'}]})+'</details>'+
  switchField('enabled','Register when applied',c.enabled===true,'Saving a draft does not connect to the provider yet.');
 }
 function numberEditor(n){
@@ -256,6 +256,7 @@ $('editorForm').addEventListener('change',event=>{
  if(editor.kind==='accounts'&&event.target.name==='provider'){
   const p=providers[event.target.value]||{};
   for(const key of ['registrar','domain','realm','stun_server','outbound_proxy','client_user','contact_user','from_user'])form.elements.namedItem(key).value=p[key]||'';
+  if(form.elements.namedItem('transport'))form.elements.namedItem('transport').value=p.transport||'udp';
   form.elements.namedItem('auth_mode').value=p.auth_mode||'password';form.elements.namedItem('auth_username').value=p.auth_mode==='access'?'anonymous@t-online.de':'';
   form.elements.namedItem('auth_password').value='';form.elements.namedItem('auth_password').placeholder='Password for the new SIP account';$('providerHint').textContent=p.hint||'';updateAuthVisibility();
  }

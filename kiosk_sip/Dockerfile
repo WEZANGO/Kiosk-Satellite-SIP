@@ -1,5 +1,5 @@
 FROM alpine:3.23
-RUN apk add --no-cache asterisk python3 py3-pip \
+RUN apk add --no-cache asterisk asterisk-srtp ca-certificates python3 py3-pip \
     && python3 -m venv /opt/venv
 COPY requirements.txt /tmp/requirements.txt
 RUN /opt/venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt
