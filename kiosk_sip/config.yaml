@@ -1,5 +1,5 @@
 name: Kiosk Satellite SIP Gateway
-version: "26.10.18-local.1"
+version: "26.10.18-local.2"
 slug: kiosk_sip
 description: SIP accounts, phone numbers, kiosks and call routing in a dedicated administration workspace
 url: https://github.com/WEZANGO/Kiosk-Satellite-SIP
@@ -20,5 +20,9 @@ panel_title: SIP Phone
 panel_admin: true
 options:
   gateway_port: 8088
+  speed_dials: []
 schema:
   gateway_port: port
+  speed_dials:
+    - code: str
+      target: str

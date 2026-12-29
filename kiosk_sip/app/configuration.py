@@ -484,6 +484,17 @@ include => from-kiosk-phone
         dial += f"exten => {extension},1,Hangup(1)\n"
     selected = next((line for line in lines if line["id"] == cfg.get("outbound_line", "main") and line["incoming_mode"] == "normal"), None)
     if selected:
+        options_path = Path("/data/options.json")
+        if options_path.exists():
+            try:
+                opts = json.loads(options_path.read_text())
+                for entry in opts.get("speed_dials") or []:
+                    code = str(entry.get("code", "")).strip()
+                    target = str(entry.get("target", "")).strip()
+                    if re.fullmatch(r"[0-9]{1,10}", code) and re.fullmatch(r"[A-Za-z0-9._+-]{1,120}", target):
+                        dial += f"exten => {code},1,Dial(PJSIP/{target}@line-{selected['id']},60)\n same => n,Hangup()\n"
+            except (OSError, ValueError, TypeError):
+                pass
         for pattern in ("_X.", "_+X.", "_*X.", "_#X."):
             dial += f"exten => {pattern},1,Goto(from-out-{selected['id']},${{EXTEN}},1)\n"
     for line in lines:
