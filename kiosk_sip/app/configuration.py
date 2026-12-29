@@ -444,7 +444,7 @@ qualify_frequency=0
         auth = f"outbound_auth={identifier}-auth\n" if line["auth_mode"] == "password" else ""
         proxy_target = account["outbound_proxy"] or (account["registrar"] if is_tls else "")
         proxy = f"outbound_proxy={ini('sip:' + proxy_target + ';lr' + uri_suffix)}\n" if proxy_target else ""
-        srtp = ""
+        srtp = "media_encryption=sdes\nmedia_encryption_optimistic=yes\n" if is_tls else ""
         pai = "no" if line["provider"] == "linphone" else "yes"
         pjsip += f"""
 [{identifier}-registration]
