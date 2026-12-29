@@ -2,30 +2,38 @@
 import re
 
 PROVIDERS = {
-    'telekom_private': {'name': 'Telekom Privatkunden', 'registrar': 'tel.t-online.de',
+    'linphone': {'name': 'Linphone (sip.linphone.org)', 'registrar': 'sip.linphone.org',
+        'domain': 'sip.linphone.org', 'realm': 'sip.linphone.org', 'auth_mode': 'password',
+        'help_url': 'https://subscribe.linphone.org/',
+        'hint': 'Free SIP account on sip.linphone.org. Enter your Linphone username and password.'},
+    'zadarma': {'name': 'Zadarma (sip.zadarma.com)', 'registrar': 'sip.zadarma.com',
+        'domain': 'sip.zadarma.com', 'auth_mode': 'password',
+        'help_url': 'https://zadarma.com/en/support/instructions/',
+        'hint': 'Enter your Zadarma SIP login and password from Settings -> SIP Connection.'},
+    'telekom_private': {'name': 'Telekom Residential', 'registrar': 'tel.t-online.de',
         'domain': 'tel.t-online.de', 'realm': 'tel.t-online.de', 'auth_mode': 'access',
         'stun_server': 'stun.t-online.de:3478', 'help_url': 'https://www.telekom.de/hilfe/internet-telefonie/telefonie/voice-over-ip-sip-client',
-        'hint': 'Profil für MagentaZuhause Privatkunden mit Anschluss- oder Passwort-Anmeldung.'},
-    'sipgate': {'name': 'sipgate (SIP-Gerät)', 'registrar': 'sipgate.de', 'domain': 'sipgate.de',
+        'hint': 'Profile for MagentaZuhause residential lines with line-based or password auth.'},
+    'sipgate': {'name': 'sipgate (SIP device)', 'registrar': 'sipgate.de', 'domain': 'sipgate.de',
         'auth_mode': 'password', 'help_url': 'https://help.sipgate.de/cloud-telefonanlage/erste-schritte/alles-fur-den-start-mit-sipgate/wie-konfiguriere-ich-mein-voip-telefon-mit-sipgate',
-        'hint': 'SIP-ID und Passwort des SIP-Geräts. Trunking-Verbindungen werden über das manuelle Profil eingerichtet.'},
-    'easybell': {'name': 'easybell (VoIP-Rufnummer)', 'registrar': 'voip.easybell.de', 'domain': 'voip.easybell.de',
+        'hint': 'SIP ID and password of the SIP device. Use custom profile for trunking.'},
+    'easybell': {'name': 'easybell (VoIP number)', 'registrar': 'voip.easybell.de', 'domain': 'voip.easybell.de',
         'auth_mode': 'password', 'help_url': 'https://www.easybell.de/hilfe/telefon-konfiguration/ip-telefonanlagen-fuer-unsere-sip-trunks/antwort/asterisk-telefonanlagen/',
-        'hint': 'SIP-Benutzername und SIP-Passwort aus my.easybell. Anmelde-Rufnummer standardmäßig 0049…; abweichende Verbindungsvorgaben übernehmen.'},
-    'fritzbox': {'name': 'FRITZ!Box (lokales IP-Telefon)', 'registrar': 'fritz.box', 'domain': 'fritz.box',
+        'hint': 'SIP username and password from my.easybell.'},
+    'fritzbox': {'name': 'FRITZ!Box (local IP phone)', 'registrar': 'fritz.box', 'domain': 'fritz.box',
         'auth_mode': 'password', 'help_url': 'https://fritz.com/apps/knowledge-base/FRITZ-Box-7412/42_IP-Telefon-an-FRITZ-Box-anmelden-und-einrichten/',
-        'hint': 'In der FRITZ!Box ein IP-Telefon anlegen und dessen Benutzer/Passwort verwenden. Dort eingehende und ausgehende Rufnummern zuweisen. Bei DNS-Problemen die Router-IP als Registrar und Domain eintragen.'},
-    'vodafone': {'name': 'Vodafone (Daten aus Zugangsschreiben)', 'auth_mode': 'password',
+        'hint': 'Create an IP phone in FRITZ!Box and use its username/password. Use router IP if DNS fails.'},
+    'vodafone': {'name': 'Vodafone (provider credentials)', 'auth_mode': 'password',
         'help_url': 'https://www.vodafone.de/downloadarea/EGF_Kundenanleitung_DSL_Webanleitung_140126_DVW_26.pdf',
-        'hint': 'Registrar, Domain, SIP-Benutzer und Anmelde-ID gemäß Anbieter-Konfiguration eintragen. Die Werte hängen von Anschluss und Netzvariante ab.'},
-    '1und1': {'name': '1&1 (eigene SIP-Zugangsdaten)', 'auth_mode': 'password',
+        'hint': 'Enter registrar, domain, SIP user, and auth ID from your provider letter.'},
+    '1und1': {'name': '1&1 (SIP credentials)', 'auth_mode': 'password',
         'help_url': 'https://hilfe-center.1und1.de/',
-        'hint': 'SIP-Server und Telefonie-Passwort gemäß Anbieter-Konfiguration eintragen.'},
-    'o2': {'name': 'o2 (eigene SIP-Zugangsdaten)', 'auth_mode': 'password',
+        'hint': 'Enter SIP server and telephony password from your provider settings.'},
+    'o2': {'name': 'o2 (SIP credentials)', 'auth_mode': 'password',
         'help_url': 'https://www.o2online.de/service/router/',
-        'hint': 'SIP-Kontodaten und Registrar gemäß Anschlusskonfiguration eintragen.'},
-    'custom': {'name': 'Anderer SIP-Anbieter / eigene PBX', 'auth_mode': 'password',
-        'help_url': '', 'hint': 'Registrierendes SIP-Konto mit UDP oder TCP. Registrar, Domain und SIP-ID nach Anbietervorgabe. TLS/SRTP und reine IP-authentifizierte Business-Trunks sind noch nicht unterstützt.'},
+        'hint': 'Enter SIP account credentials and registrar from your provider settings.'},
+    'custom': {'name': 'Other SIP provider / custom PBX', 'auth_mode': 'password',
+        'help_url': '', 'hint': 'Registering SIP account over UDP or TCP. Enter registrar, domain, and SIP ID from your provider. TLS/SRTP and IP-authenticated business trunks are not yet supported.'},
 }
 ACCOUNT_DEFAULTS = {'registrar': '', 'domain': '', 'realm': '', 'outbound_proxy': '',
                     'client_user': '', 'contact_user': '', 'from_user': '', 'transport': 'udp', 'stun_server': ''}
@@ -35,14 +43,14 @@ HOST = re.compile(r'^(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9]
 
 def host(value, label, optional=False, port=False):
     if not isinstance(value, str):
-        raise ValueError(f'{label}: ungültiger Server.')
+        raise ValueError(f'{label}: invalid server.')
     if optional and not value:
         return ''
     parts = value.split(':')
     if len(parts) > (2 if port else 1) or not HOST.fullmatch(parts[0]):
-        raise ValueError(f'{label}: Hostname oder IPv4-Adresse eingeben, keine URL oder SIP-URI.')
+        raise ValueError(f'{label}: enter hostname or IPv4 address, not a URL or SIP URI.')
     if len(parts) == 2 and (not parts[1].isdigit() or not 1 <= int(parts[1]) <= 65535):
-        raise ValueError(f'{label}: ungültiger Port.')
+        raise ValueError(f'{label}: invalid port.')
     return value
 
 
@@ -65,18 +73,18 @@ def resolve(cfg):
 
 def validate_account(cfg):
     if any(not isinstance(cfg.get(key, ''), str) for key in ACCOUNT_DEFAULTS):
-        raise ValueError('SIP-Server und IDs müssen Text sein.')
+        raise ValueError('SIP server and IDs must be text.')
     account = resolve(cfg)
     host(account['registrar'], 'Registrar', port=True)
-    host(account['domain'], 'SIP-Domain')
-    host(account['outbound_proxy'], 'Outbound-Proxy', optional=True, port=True)
-    host(account['stun_server'], 'STUN-Server', optional=True, port=True)
+    host(account['domain'], 'SIP domain')
+    host(account['outbound_proxy'], 'Outbound proxy', optional=True, port=True)
+    host(account['stun_server'], 'STUN server', optional=True, port=True)
     realm = account['realm']
     if not isinstance(realm, str) or len(realm) > 120 or any(c in realm for c in '\r\n;[]\\'):
-        raise ValueError('Ungültiger Authentifizierungs-Realm.')
+        raise ValueError('Invalid authentication realm.')
     for key in ('client_user', 'contact_user', 'from_user'):
         if not isinstance(account[key], str) or not SIP_USER.fullmatch(account[key]):
-            raise ValueError('Anmelde-ID, Contact-User und From-User: nur SIP-Benutzername ohne @Domain.')
+            raise ValueError('Client user, contact user, and from user must be SIP usernames without @domain.')
     if cfg['transport'] not in {'udp', 'tcp'}:
-        raise ValueError('Aktuell werden UDP und TCP unterstützt, kein TLS/SRTP.')
+        raise ValueError('Currently only UDP and TCP are supported, not TLS/SRTP.')
     return cfg

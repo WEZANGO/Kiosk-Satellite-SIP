@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="{{ csrf }}"><title>SIP Phone · SIP Gateway</title><link rel="stylesheet" href="static/workspace.css"><script src="static/workspace.js" defer></script></head>
 <body>
 <div class="app-shell">
-<aside class="sidebar" aria-label="Hauptnavigation">
+<aside class="sidebar" aria-label="Main navigation">
 <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">S</span><span>SIP Phone<small>HOME ASSISTANT</small></span></a>
-<div class="nav-caption">ARBEITSBEREICH</div>
-<nav id="navigation" aria-label="Telefonie-Bereiche"></nav>
-<div class="sidebar-bottom"><div class="environment-dot"></div><div>SIP-Verwaltung<small>Version 26.10.18</small></div></div>
+<div class="nav-caption">WORKSPACE</div>
+<nav id="navigation" aria-label="Telephony sections"></nav>
+<div class="sidebar-bottom"><div class="environment-dot"></div><div>SIP Administration<small>Version 26.10.18-local.1</small></div></div>
 </aside>
 <div class="workspace">
-<header class="topbar"><button id="menuToggle" class="icon-button mobile-only" aria-label="Navigation öffnen">☰</button><div class="breadcrumb">Home Assistant <span>/</span> <strong>Telefonie</strong></div><div class="topbar-actions"><span class="environment-label">GATEWAY</span><button id="themeToggle" class="icon-button" aria-label="Design wechseln">◐</button></div></header>
+<header class="topbar"><button id="menuToggle" class="icon-button mobile-only" aria-label="Open navigation">☰</button><div class="breadcrumb">Home Assistant <span>/</span> <strong>Telephony</strong></div><div class="topbar-actions"><span class="environment-label">GATEWAY</span><button id="themeToggle" class="icon-button" aria-label="Toggle theme">◐</button></div></header>
 <main id="main" tabindex="-1">
-<div class="page-heading"><div><p class="eyebrow" id="eyebrow">DEIN TELEFONIE-WORKSPACE</p><h1 id="pageTitle">Übersicht</h1><p id="pageDescription" class="muted"></p></div><div id="pageActions" class="page-actions"></div></div>
+<div class="page-heading"><div><p class="eyebrow" id="eyebrow">YOUR TELEPHONY WORKSPACE</p><h1 id="pageTitle">Overview</h1><p id="pageDescription" class="muted"></p></div><div id="pageActions" class="page-actions"></div></div>
 <div id="sampleBanner"></div>
-<div id="pageContent"><div class="loading-state" role="status">Telefonie wird geladen …</div></div>
+<div id="pageContent"><div class="loading-state" role="status">Loading telephony…</div></div>
 </main>
-<footer class="apply-bar"><div><span id="saveDot" class="save-dot"></span><span id="saveState">Konfiguration wird geladen</span><small id="applyHint"></small></div><button class="button primary" id="applyButton" disabled>Änderungen anwenden <span aria-hidden="true">↗</span></button></footer>
+<footer class="apply-bar"><div><span id="saveDot" class="save-dot"></span><span id="saveState">Loading configuration</span><small id="applyHint"></small></div><button class="button primary" id="applyButton" disabled>Apply changes <span aria-hidden="true">↗</span></button></footer>
 </div>
 </div>
-<div class="dialog-backdrop" id="editorBackdrop" hidden><section class="editor-dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle"><div class="editor-header"><div><p class="eyebrow" id="editorEyebrow">BEARBEITEN</p><h2 id="editorTitle"></h2></div><button class="icon-button" id="closeEditor" aria-label="Editor schließen">✕</button></div><form id="editorForm"><div id="editorBody" class="editor-body"></div><div class="editor-footer"><span class="muted small">Speichert einen Entwurf.</span><div><button class="button secondary" type="button" id="cancelEditor">Abbrechen</button><button class="button primary" type="submit" id="saveEntity">Speichern</button></div></div></form></section></div>
+<div class="dialog-backdrop" id="editorBackdrop" hidden><section class="editor-dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle"><div class="editor-header"><div><p class="eyebrow" id="editorEyebrow">EDIT</p><h2 id="editorTitle"></h2></div><button class="icon-button" id="closeEditor" aria-label="Close editor">✕</button></div><form id="editorForm"><div id="editorBody" class="editor-body"></div><div class="editor-footer"><span class="muted small">Saves a draft.</span><div><button class="button secondary" type="button" id="cancelEditor">Cancel</button><button class="button primary" type="submit" id="saveEntity">Save</button></div></div></form></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<noscript>JavaScript ist für die Verwaltung erforderlich.</noscript>
+<noscript>JavaScript is required for the administration interface.</noscript>
 </body></html>

@@ -31,7 +31,7 @@ def create_app(settings,pbx,gateway_port=8088,ingress_port=8099):
     @app.post("/api/setup/workspace")
     def lab_save():
         body=request.get_json(silent=True)
-        if not isinstance(body,dict) or set(body)!={"draft","revision"}: return error(ValueError("Ungültige Speicheranfrage."))
+        if not isinstance(body,dict) or set(body)!={"draft","revision"}: return error(ValueError("Invalid save request."))
         try:
             with store.lock:
                 store.save(body["draft"],body["revision"])
@@ -42,10 +42,10 @@ def create_app(settings,pbx,gateway_port=8088,ingress_port=8099):
     @app.post("/api/setup/workspace/reset")
     def lab_reset():
         body=request.get_json(silent=True)
-        if not isinstance(body,dict) or set(body)!={"revision","sample"} or type(body["sample"]) is not bool: return error(ValueError("Ungültige Zurücksetzen-Anfrage."))
+        if not isinstance(body,dict) or set(body)!={"revision","sample"} or type(body["sample"]) is not bool: return error(ValueError("Invalid reset request."))
         try:
             with store.lock:
-                if body["sample"] and store.applied["runtime_enabled"]: raise RuntimeError("Den Telefonserver vor dem Laden von Beispieldaten ausschalten und anwenden.")
+                if body["sample"] and store.applied["runtime_enabled"]: raise RuntimeError("Disable and apply the phone server before loading sample data.")
                 store.save(sample() if body["sample"] else blank(),body["revision"])
                 return jsonify(ok=True,**store.public())
         except RuntimeError as exc: return error(exc,409)
@@ -54,14 +54,14 @@ def create_app(settings,pbx,gateway_port=8088,ingress_port=8099):
     @app.post("/api/setup/workspace/apply")
     def lab_apply():
         body=request.get_json(silent=True)
-        if not isinstance(body,dict) or set(body)!={"revision"}: return error(ValueError("Ungültige Aktivierungsanfrage."))
+        if not isinstance(body,dict) or set(body)!={"revision"}: return error(ValueError("Invalid apply request."))
         try:
             with store.lock:
-                if body["revision"]!=store.revision: raise RuntimeError("Entwurf wurde geändert. Neu laden und erneut anwenden.")
+                if body["revision"]!=store.revision: raise RuntimeError("Draft changed. Reload and apply again.")
                 if store.value["runtime_enabled"]:
                     compiled=store.compile()
                     if compiled["sip_port"] in {gateway_port,ingress_port} or (compiled["audio_target"]=="kiosk" and compiled["intercom_port"] in {gateway_port,ingress_port}):
-                        raise ValueError("SIP-, Rückruf- und Web-Ports müssen getrennt sein.")
+                        raise ValueError("SIP, callback, and web ports must be distinct.")
                     previous=copy.deepcopy(settings.value)
                     was_enabled=settings.workspace_enabled
                     try:
@@ -80,10 +80,10 @@ def create_app(settings,pbx,gateway_port=8088,ingress_port=8099):
                     settings.workspace_enabled=False
                     pbx.stop()
                 store.mark_applied()
-                return jsonify(ok=True,message="Konfiguration angewendet." if settings.workspace_enabled else "Entwurf übernommen. Der Telefonserver bleibt ausgeschaltet.",
+                return jsonify(ok=True,message="Configuration applied." if settings.workspace_enabled else "Draft saved. Phone server remains off.",
                                **store.public(),status=pbx.status())
         except ValueError as exc: return error(exc)
         except RuntimeError as exc: return error(exc,409)
-        except OSError: return error(ValueError("Konfiguration konnte nicht angewendet werden. Add-on-Protokoll prüfen."),503)
+        except OSError: return error(ValueError("Could not apply configuration. Check add-on logs."),503)
 
     return app

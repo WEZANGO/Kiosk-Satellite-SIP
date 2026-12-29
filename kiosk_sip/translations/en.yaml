@@ -1,0 +1,4 @@
+configuration:
+  gateway_port:
+    name: Kiosk phone web page port
+    description: Default 8088. LAN access is enabled inside the setup workspace. Restart the add-on after changing.
