@@ -16,7 +16,8 @@ public final class NativePhonePlugin implements KioskPlugin,FloatingDialer.Actio
     private volatile int generation;
     private PhoneText text=new PhoneText("English");
     private WakeWordGuard wake;
-    private boolean intercomBusy,voiceBusy,preparing;
+    private boolean intercomBusy,voiceBusy,preparing,showButton=true;
+    private String speedDialNumber="",speedDialLabel="";
     private long intercomEvent,voiceEvent;
     private final Runnable tick=new Runnable(){public void run(){
         if(host==null)return;
@@ -63,12 +64,16 @@ public final class NativePhonePlugin implements KioskPlugin,FloatingDialer.Actio
         final PhoneText language=new PhoneText(value(settings,"language","English"));
         final int port=integer(settings,"port",5070),localPort=integer(settings,"localPort",5090),bottom=Math.max(12,Math.min(300,integer(settings,"bottomOffset",88)));
         final String side="left".equals(value(settings,"side","right"))?OverlaySpec.BOTTOM_LEFT:OverlaySpec.BOTTOM_RIGHT;
+        final boolean showBtn=bool(settings,"showButton",true);
+        final String sdNum=value(settings,"speedDialNumber","").trim(),sdLbl=value(settings,"speedDialLabel","").trim();
         main.post(()->{
             if(rev!=generation||host==null)return;
             if(wake!=null)wake.release();preparing=false;text=language;
+            showButton=showBtn;speedDialNumber=sdNum;speedDialLabel=sdLbl;
             model.registered=false;model.mutedLabel=text.get("Microphone muted");
             model.update("idle","",text.get("Set up SIP: PBX address, extension and device password."));
             view=new FloatingDialer(model,this,text);
+            view.setShowButton(showBtn);
             try{host.showOverlay("native_phone",OverlaySpec.at(side).inset(12,12,12,bottom).onTop(true).closeOnBack(false),view);}
             catch(Exception e){host.status(text.get("Native overlays unavailable. Update Kiosk Satellite."),true);}
         });
@@ -87,6 +92,7 @@ public final class NativePhonePlugin implements KioskPlugin,FloatingDialer.Actio
                         preparing=false;if(wake!=null)wake.release();
                     }
                     model.update(state,peer,text.get(detail));
+                    if(state.equals("idle")&&!showButton)model.expanded=false;
                     if(state.equals("incoming")){
                         try{host.executeCommand("screenOn",Collections.emptyMap(),(ok,data,error)->{});}catch(Exception ignored){}
                         if(intercomBusy||voiceBusy)hangup();
@@ -117,6 +123,14 @@ public final class NativePhonePlugin implements KioskPlugin,FloatingDialer.Actio
         if(host==null)return;
         if(command.equals("toggleDialer"))toggle();
         else if(command.equals("openPhone")){model.expanded=true;refresh();}
+        else if(command.equals("callSpeedDial")){
+            if(!speedDialNumber.isEmpty()){
+                model.expanded=true;
+                dial(speedDialNumber);
+                if(!speedDialLabel.isEmpty())model.peer=speedDialLabel;
+                refresh();
+            }
+        }
         else if(command.equals("hangup"))hangup();
     });}
     public void toggle(){if(host==null)return;model.expanded=!model.expanded;refresh();}
@@ -172,5 +186,6 @@ public final class NativePhonePlugin implements KioskPlugin,FloatingDialer.Actio
         NativeSipClient old=client;client=null;if(old!=null)old.stop();
     }
     private static String value(Map<String,Object> s,String k,String fallback){Object value=s==null?null:s.get(k);return value instanceof String?(String)value:fallback;}
+    private static boolean bool(Map<String,Object> s,String k,boolean fallback){Object value=s==null?null:s.get(k);return value instanceof Boolean?(Boolean)value:fallback;}
     private static int integer(Map<String,Object> s,String k,int fallback){try{return Integer.parseInt(value(s,k,String.valueOf(fallback)));}catch(Exception e){return fallback;}}
 }

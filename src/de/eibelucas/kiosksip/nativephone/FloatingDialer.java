@@ -25,8 +25,9 @@ final class FloatingDialer implements OverlayFactory {
     private final List<Button> digits=new ArrayList<>();
     private KsTheme theme;
     private volatile Context audioContext;
-    private boolean editing;
+    private boolean editing, showButton=true;
     FloatingDialer(DialerModel model,Actions actions,PhoneText text){this.model=model;this.actions=actions;this.text=text;}
+    void setShowButton(boolean show){this.showButton=show;refresh();}
     public View create(Context context,KsTheme theme){
         audioContext=context.getApplicationContext();
         this.theme=theme;digits.clear();
@@ -87,6 +88,7 @@ final class FloatingDialer implements OverlayFactory {
         accept.setVisibility(model.state.equals("incoming")?View.VISIBLE:View.GONE);
         mute.setVisibility(model.state.equals("connected")?View.VISIBLE:View.GONE);mute.setText(text.get(model.muted?"Unmute microphone":"Mute"));mute.setContentDescription(text.get(model.muted?"Unmute microphone":"Mute"));mute.setSelected(model.muted);
         end.setVisibility(model.active()?View.VISIBLE:View.GONE);end.setText(text.get(model.state.equals("incoming")?"Decline":model.state.equals("connected")?"Hang up":"Cancel"));end.setContentDescription(end.getText());
+        chip.setVisibility(showButton||model.active()?View.VISIBLE:View.GONE);
         chip.setContentDescription(text.get(model.active()?"Show call":"Open phone"));
         if(chip.isSelected()!=model.active()){chip.setSelected(model.active());iconOnly(chip,model.active()?"mdi:phone-in-talk":"mdi:phone",true);}
         chip.setAlpha(model.registered||model.active()?1f:.6f);
