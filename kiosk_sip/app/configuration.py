@@ -444,7 +444,8 @@ qualify_frequency=0
         auth = f"outbound_auth={identifier}-auth\n" if line["auth_mode"] == "password" else ""
         proxy_target = account["outbound_proxy"] or (account["registrar"] if is_tls else "")
         proxy = f"outbound_proxy={ini('sip:' + proxy_target + ';lr' + uri_suffix)}\n" if proxy_target else ""
-        srtp = "media_encryption=sdes\nmedia_encryption_optimistic=yes\n" if is_tls else ""
+        srtp = ""
+        pai = "no" if line["provider"] == "linphone" else "yes"
         pjsip += f"""
 [{identifier}-registration]
 type=registration
@@ -463,11 +464,11 @@ type=endpoint
 transport=transport-{account['transport']}
 context={context}
 disallow=all
-allow=alaw,ulaw
+allow=ulaw,alaw,g722
 {srtp}aors={identifier}-aor
 from_user={account['from_user']}
 from_domain={account['domain']}
-send_pai=yes
+send_pai={pai}
 direct_media=no
 force_rport=yes
 rtp_symmetric=yes
@@ -574,7 +575,7 @@ include => from-kiosk-phone
             "res_pjsip_endpoint_identifier_user", "res_pjsip_endpoint_identifier_ip",
             "res_pjsip_registrar", "res_pjsip_outbound_registration", "res_pjsip_session",
             "res_pjsip_sdp_rtp", "res_pjsip_pubsub", "res_pjsip_nat", "res_pjsip_caller_id", "res_pjsip_dtmf_info", "res_rtp_asterisk", "res_srtp", "chan_pjsip",
-            "codec_alaw", "codec_ulaw", "codec_resample", "res_speech", "res_agi", "res_audiosocket", "chan_audiosocket", "format_pcm", "bridge_simple", "bridge_native_rtp",
+            "codec_alaw", "codec_ulaw", "codec_g722", "codec_resample", "res_speech", "res_agi", "res_audiosocket", "chan_audiosocket", "format_pcm", "bridge_simple", "bridge_native_rtp",
             "res_timing_timerfd", "bridge_softmix", "pbx_config", "app_dial", "app_echo", "app_stack", "app_confbridge", "app_page", "app_read", "func_timeout", "func_groupcount", "res_pjsip_header_funcs", "func_callerid", "func_strings", "func_logic", "func_channel",
         )), 
         "confbridge.conf": "[default_bridge]\ntype=bridge\ninternal_sample_rate=8000\nmixing_interval=20\n[default_user]\ntype=user\nquiet=yes\n",
