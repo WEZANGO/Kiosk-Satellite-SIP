@@ -5,6 +5,7 @@ description: SIP accounts, phone numbers, kiosks and call routing in a dedicated
 url: https://github.com/Eibelucas/Kiosk-Satellite-SIP
 arch:
   - amd64
+  - aarch64
 startup: services
 boot: auto
 init: true
