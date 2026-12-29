@@ -430,7 +430,7 @@ password={ini(device['password'])}
 type=aor
 max_contacts=1
 remove_existing=yes
-qualify_frequency=30
+qualify_frequency=0
 """
     lines = [line for line in effective_lines(cfg) if line["enabled"]]
     groups = {}
@@ -583,6 +583,6 @@ include => from-kiosk-phone
         "udptl.conf": "[general]\nudptlstart=4000\nudptlend=4999\n",
         "pjproject.conf": "[global]\n",
         "indications.conf": "[general]\ncountry=de\n[de]\ndescription=Germany\nringcadence=1000,4000\ndial=425\nbusy=425/480,0/480\nring=425/1000,0/4000\n",
-        "logger.conf": "[general]\n[logfiles]\nconsole=notice,warning,error\n",
-        "asterisk.conf": "[directories]\nastetcdir => /etc/asterisk\nastmoddir => /usr/lib/asterisk/modules\nastvarlibdir => /var/lib/asterisk\nastdbdir => /data/asterisk\nastkeydir => /var/lib/asterisk/keys\nastdatadir => /var/lib/asterisk\nastagidir => /var/lib/asterisk/agi-bin\nastspooldir => /var/spool/asterisk\nastrundir => /run/asterisk\nastlogdir => /var/log/asterisk\n[options]\nrunuser=asterisk\nrungroup=asterisk\n[files]\nastctlpermissions=0660\nastctlowner=asterisk\nastctlgroup=asterisk\n",
+        "logger.conf": "[general]\n[logfiles]\nconsole=verbose,notice,warning,error\n",
+        "asterisk.conf": "[directories]\nastetcdir => /etc/asterisk\nastmoddir => /usr/lib/asterisk/modules\nastvarlibdir => /var/lib/asterisk\nastdbdir => /data/asterisk\nastkeydir => /var/lib/asterisk/keys\nastdatadir => /var/lib/asterisk\nastagidir => /var/lib/asterisk/agi-bin\nastspooldir => /var/spool/asterisk\nastrundir => /run/asterisk\nastlogdir => /var/log/asterisk\n[options]\nverbose=3\nrunuser=asterisk\nrungroup=asterisk\n[files]\nastctlpermissions=0660\nastctlowner=asterisk\nastctlgroup=asterisk\n",
     }
