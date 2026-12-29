@@ -506,11 +506,12 @@ include => from-kiosk-phone
         if options_path.exists():
             try:
                 opts = json.loads(options_path.read_text())
+                sel_domain = resolve(selected)["domain"]
                 for entry in opts.get("speed_dials") or []:
                     code = str(entry.get("code", "")).strip()
                     target = str(entry.get("target", "")).strip().removeprefix("sip:").split("@")[0]
                     if re.fullmatch(r"[0-9]{1,10}", code) and re.fullmatch(r"[A-Za-z0-9._+-]{1,120}", target):
-                        dial += f"exten => {code},1,Dial(PJSIP/{target}@line-{selected['id']},60)\n same => n,Hangup()\n"
+                        dial += f"exten => {code},1,Dial(PJSIP/line-{selected['id']}/sip:{target}@{sel_domain},60)\n same => n,NoOp(SPEEDDIAL status=${{DIALSTATUS}} cause=${{HANGUPCAUSE}})\n same => n,Hangup()\n"
                         loaded_sd += 1
             except (OSError, ValueError, TypeError):
                 pass
